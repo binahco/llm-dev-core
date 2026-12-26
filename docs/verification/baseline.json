@@ -1,6 +1,6 @@
 {
   "generado_por": "scripts/verification_baseline.py",
-  "generado_el": "2026-11-23T22:17:10",
+  "generado_el": "2026-12-26T17:36:13",
   "python": "3.12.13",
   "mediciones": {
     "slice_fidelity": {
@@ -268,7 +268,7 @@
       "clause": "ADR-3: 9 detectores; exactitud medida sobre corpus real y negativos duros",
       "files_scanned": 186,
       "excluded_pattern_definition_file": "packages/secure-base/src/secure_base/detectors.py",
-      "lines_scanned": 16832,
+      "lines_scanned": 16881,
       "lines_scanned_production": 10815,
       "findings_production": 0,
       "findings_production_by_type": {},
@@ -336,13 +336,13 @@
         },
         {
           "file": "test_app.py",
-          "line": 104,
+          "line": 110,
           "type": "github_token",
           "text": "secret = \"ghp_abcdefghijklmnopqrstuvwxyz123456\""
         },
         {
           "file": "test_app.py",
-          "line": 117,
+          "line": 123,
           "type": "github_token",
           "text": "assert \"ghp_abcdefghijklmnopqrstuvwxyz123456\" not in user"
         },

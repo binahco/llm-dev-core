@@ -1,6 +1,6 @@
 # Baseline de verificación (F0-F2.1)
 
-Generado por `scripts/verification_baseline.py` el 2026-11-23.
+Generado por `scripts/verification_baseline.py` el 2026-12-26.
 Artefacto de datos: `docs/verification/baseline.json` (se escribe en cada ejecución).
 
 Cada fila cita el archivo y la línea del contrato que mide, el tipo de esa cláusula, el
