@@ -35,4 +35,5 @@ cabecera de semana de cada README.
 uv sync        # instala el workspace
 make validate  # invariantes: estructura, plantillas, ADR-0, sintaxis + regenera docs/metrics/evidence.html
 uv run pytest  # tests (107 a la fecha)
+make compat    # suites de los consumidores contra el último commit del core (necesita red)
 ```

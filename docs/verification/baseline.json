@@ -1,6 +1,6 @@
 {
   "generado_por": "scripts/verification_baseline.py",
-  "generado_el": "2026-12-26T17:36:13",
+  "generado_el": "2026-12-26T17:43:01",
   "python": "3.12.13",
   "mediciones": {
     "slice_fidelity": {
@@ -10,11 +10,11 @@
       "docs_parsed": 66,
       "docs_failed_to_parse": 0,
       "parse_error_examples": [],
-      "sections": 281,
-      "sections_exact": 281,
+      "sections": 282,
+      "sections_exact": 282,
       "sections_lossy": 0,
       "fidelity_pct": 100.0,
-      "naive_reading_mismatch": 281,
+      "naive_reading_mismatch": 282,
       "lines_with_content_outside_sections": 749,
       "headings_present_but_absent_from_result": 46,
       "of_which_level1": 46,
@@ -266,10 +266,10 @@
     "detectors": {
       "name": "detectors_on_real_corpus",
       "clause": "ADR-3: 9 detectores; exactitud medida sobre corpus real y negativos duros",
-      "files_scanned": 186,
+      "files_scanned": 188,
       "excluded_pattern_definition_file": "packages/secure-base/src/secure_base/detectors.py",
-      "lines_scanned": 16881,
-      "lines_scanned_production": 10815,
+      "lines_scanned": 17285,
+      "lines_scanned_production": 11079,
       "findings_production": 0,
       "findings_production_by_type": {},
       "findings_in_tests": 47,

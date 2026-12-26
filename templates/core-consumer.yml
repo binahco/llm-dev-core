@@ -17,5 +17,8 @@ new_surface:
 
 estimated_new_surface: 25
 
+# Solo al retirar el consumidor: fecha e issue. Lo saca del compat check (§6.1).
+# deprecated: "2027-01-31 · #3"
+
 # Presupuesto máximo de evals en USD por semana (ARCHITECTURE.md §8.1).
 eval_budget_usd: 2.0
