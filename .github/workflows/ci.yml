@@ -22,3 +22,15 @@ jobs:
           python-version-file: .python-version
       - run: uv sync
       - run: make validate
+
+  compat:
+    name: compat-last-5 (consumidores)   # D8, §6.1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version-file: .python-version
+      - run: bash scripts/compat_check.sh HEAD
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # solo para listar repos; no llega a las suites

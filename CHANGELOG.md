@@ -1,5 +1,15 @@
 # Changelog
 
+## Sin publicar — semana 26
+
+- **Compat check (D8, §6.1): el stub de la semana 1 ya comprueba.** `compat_check.sh <ref>`
+  descubre la flota por `core-consumer.yml`, elige 3 consumidores recientes y 2 con pins
+  antiguos, los clona junto al core de esa ref y corre su suite completa sin credenciales.
+  Corre en CI en cada PR y push a `main` (`compat-last-5`); en local, `make compat`.
+- Falla cerrado: menos de 5 consumidores, un manifiesto ilegible o una suite sin tests que
+  pasen no son verde; se verifica que el import salga del core candidato, no de PyPI.
+- `core-consumer.yml` admite `deprecated:` para sacar un consumidor de la muestra.
+
 ## v1.5.0 — 2026-11-23 (semana 25, C14)
 
 - **`auth-base` (C14, ADR-13): acceso por clave de API con permisos exactos.** Es la capa

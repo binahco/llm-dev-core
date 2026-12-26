@@ -248,8 +248,9 @@ El core existe para ser usado, y usarlo implica proteger a sus consumidores.
 
 - Cada consumidor declara la versión mayor de `llm-dev-core` que usa (en `core-consumer.yml`).
 - El CI del core ejecuta un compat check contra **5 consumidores no deprecados: 3 recientes + 2 con pins antiguos**.
+- La flota del check son los repos con `core-consumer.yml` (`scripts/compat_check.sh <ref>`). `core-smoke` no entra en la muestra: verifica la dist publicada en PyPI, no un core candidato.
 - Un merge a `main` no puede romper a esos 5 consumidores.
-- Si un consumidor queda obsoleto, se marca como deprecado con issue y fecha.
+- Si un consumidor queda obsoleto, se marca como deprecado con issue y fecha (clave `deprecated:` en su manifiesto).
 - Todo breaking change requiere:
   - entrada de changelog,
   - guía de migración,
