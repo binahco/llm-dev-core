@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Callable
 
 import pytest
@@ -23,7 +23,7 @@ class FakeClock:
         self.tick += seconds
 
     def now(self) -> datetime:
-        return self.wall
+        return self.wall + timedelta(seconds=self.tick)
 
 
 class InMemoryStore(RunStore):
@@ -82,7 +82,7 @@ class TestRunTasks:
         )
         assert [r.task_id for r in digest.ok] == ["t1"]
         assert [r.task_id for r in digest.failed] == []
-        assert store.state == {"t1": 0.0}
+        assert store.state == {"t1": clock.now().timestamp()}
 
     def test_idempotencia_con_store(self) -> None:
         clock = FakeClock()
@@ -98,7 +98,7 @@ class TestRunTasks:
     def test_intervalo_no_cumplido_no_vuelve_a_correr(self) -> None:
         clock = FakeClock(tick=5.0)
         store = InMemoryStore()
-        store.mark_done("t1", 0.0)
+        store.mark_done("t1", clock.wall.timestamp())
         registry: dict[str, int] = {}
         digest = run_tasks(
             [Task("t1", Schedule(every_seconds=10.0), run=counting(registry))],
@@ -145,3 +145,36 @@ class TestJsonRunStore:
         JsonRunStore(path).mark_done("t1", 1.0)
         assert path.exists()
         assert path.read_text(encoding="utf-8").startswith("{")
+
+class TestElRelojSobreviveAlEquipo:
+    """Auditoría sem. 26 (F3): se guardaba el contador monótono, que vuelve a cero al
+    reiniciar y no avanza con el equipo dormido."""
+
+    AYER = datetime(2026, 12, 26, 8, 0, 0)
+
+    def _correr(self, tmp_path, *, tick: float, wall: datetime) -> str:
+        clock = FakeClock(tick=tick, wall=wall - timedelta(seconds=tick))
+        task = Task("t1", Schedule(every_seconds=86400), run=lambda: "ok")
+        digest = run_tasks([task], store=JsonRunStore(tmp_path / "state.json"), clock=clock)
+        return digest.results[0].status
+
+    def test_tras_reiniciar_el_equipo_la_tarea_corre(self, tmp_path) -> None:
+        assert self._correr(tmp_path, tick=3_000_000.0, wall=self.AYER) == "ok"
+        assert self._correr(tmp_path, tick=100.0, wall=self.AYER + timedelta(days=1)) == "ok"
+
+    def test_las_horas_dormido_cuentan(self, tmp_path) -> None:
+        assert self._correr(tmp_path, tick=1000.0, wall=self.AYER) == "ok"
+        assert self._correr(tmp_path, tick=1060.0, wall=self.AYER + timedelta(days=1)) == "ok"
+
+    def test_el_mismo_dia_no_repite_aunque_reinicie(self, tmp_path) -> None:
+        assert self._correr(tmp_path, tick=3_000_000.0, wall=self.AYER) == "ok"
+        assert self._correr(tmp_path, tick=100.0, wall=self.AYER + timedelta(hours=2)) == "skipped"
+
+    def test_un_estado_antiguo_se_repara_solo(self, tmp_path) -> None:
+        (tmp_path / "state.json").write_text('{"t1": "3215495.281886"}')
+        assert self._correr(tmp_path, tick=1_712_297.0, wall=self.AYER) == "ok"
+        assert self._correr(tmp_path, tick=1_712_300.0, wall=self.AYER) == "skipped"
+
+    def test_un_reloj_atrasado_de_golpe_no_la_deja_parada(self, tmp_path) -> None:
+        assert self._correr(tmp_path, tick=1.0, wall=self.AYER + timedelta(days=365)) == "ok"
+        assert self._correr(tmp_path, tick=2.0, wall=self.AYER) == "ok"

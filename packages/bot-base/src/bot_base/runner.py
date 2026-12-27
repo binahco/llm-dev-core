@@ -26,13 +26,15 @@ class Task:
 
 def run_tasks(tasks: list[Task], *, store: RunStore, clock: BotClock | None = None) -> Digest:
     clock = clock if clock is not None else RealClock()
-    now_monotonic = clock.monotonic()
     now = clock.now()
+    # Hora real, no `monotonic()`: lo que se persiste tiene que valer tras reiniciar
+    # el equipo y contar el tiempo que pasó dormido.
+    now_seconds = now.timestamp()
     results: list[TaskResult] = []
 
     for task in tasks:
         last = store.last_run(task.id)
-        if not task.schedule.is_due(now_monotonic, last, now):
+        if not task.schedule.is_due(now_seconds, last, now):
             results.append(TaskResult(task_id=task.id, status="skipped", detail="no debe aún"))
             continue
         try:
@@ -40,7 +42,7 @@ def run_tasks(tasks: list[Task], *, store: RunStore, clock: BotClock | None = No
         except Exception as exc:  # noqa: BLE001
             results.append(TaskResult(task_id=task.id, status="failed", detail=f"{type(exc).__name__}: {exc}"))
             continue
-        store.mark_done(task.id, now_monotonic)
+        store.mark_done(task.id, now_seconds)
         results.append(TaskResult(task_id=task.id, status="ok", detail=detail))
 
     return Digest(results=results)

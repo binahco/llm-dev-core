@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.6.1 — 2026-12-27
+
+- **`bot-base`: las tareas programadas sobreviven al reinicio del equipo (ADR-8 §5).**
+  Se guardaba el reloj monótono: tras reiniciar, una tarea diaria podía quedar parada
+  semanas, y el tiempo dormido no contaba. Ahora se guarda la hora real.
+- 252 tests en el core.
+
 ## v1.6.0 — 2026-12-27 (semana 26)
 
 - **Compat check (D8, §6.1): el stub de la semana 1 ya comprueba.** `compat_check.sh <ref>`

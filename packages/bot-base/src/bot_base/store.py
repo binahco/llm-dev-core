@@ -1,6 +1,6 @@
 """Persistencia de "última corrida" (ADR-8): la idempotencia del bot.
 
-`JsonRunStore` guarda `{task_id: timestamp_iso}` en un JSON pequeño; el bot la
+`JsonRunStore` guarda `{task_id: segundos_unix}` en un JSON pequeño; el bot la
 usa para no repetir una tarea ya corrida (o no pasarla hasta el siguiente
 intervalo). Las escrituras son atómicas (tmp + replace).
 """
@@ -18,7 +18,7 @@ from .clock import RealClock
 class RunStore(Protocol):
     def last_run(self, task_id: str) -> float | None: ...
 
-    def mark_done(self, task_id: str, at_monotonic: float) -> None: ...
+    def mark_done(self, task_id: str, at_seconds: float) -> None: ...
 
 
 class JsonRunStore:
@@ -33,11 +33,11 @@ class JsonRunStore:
         raw = self._state.get(task_id)
         if raw is None:
             return None
-        # guardamos el timestamp monótono como str para mantener el JSON plano
+        # segundos desde la época Unix, como str para mantener el JSON plano
         return float(raw)
 
-    def mark_done(self, task_id: str, at_monotonic: float) -> None:
-        self._state[task_id] = f"{at_monotonic:.6f}"
+    def mark_done(self, task_id: str, at_seconds: float) -> None:
+        self._state[task_id] = f"{at_seconds:.6f}"
         self._flush()
 
     def _flush(self) -> None:
