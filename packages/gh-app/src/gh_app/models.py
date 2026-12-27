@@ -4,8 +4,6 @@ import re
 
 from pydantic import BaseModel, Field
 
-from .diff import AddedBlock
-
 _REF = re.compile(
     r"^(?:https://github\.com/)?(?P<owner>[A-Za-z0-9-]+)/(?P<repo>[A-Za-z0-9_.-]+?)"
     r"(?:#|/pull/)(?P<number>\d+)/?$"
@@ -28,9 +26,15 @@ class PullRequestRef(BaseModel):
         return f"{self.owner}/{self.repo}#{self.number}"
 
 
-class PullChanges(BaseModel):
-    """Lo que un PR añade: en su resultado (`final`) y en cada commit (`history`)."""
+class ChangedFile(BaseModel):
+    path: str
+    status: str  # added, modified, removed, renamed…
+    previous_path: str | None = None
 
-    final: list[AddedBlock]
-    history: dict[str, list[AddedBlock]]
-    unreadable: list[str] = []
+
+class PullFiles(BaseModel):
+    """Los archivos que cambia un PR, y entre qué dos commits."""
+
+    base_sha: str  # el ancestro común: lo que entró en la base después no cuenta
+    head_sha: str
+    files: list[ChangedFile]

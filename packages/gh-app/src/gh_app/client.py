@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 import httpx
 
-from .diff import added_blocks
 from .errors import GitHubError, IncompleteReview
-from .models import PullChanges, PullRequestRef
+from .models import ChangedFile, PullFiles, PullRequestRef
 
 API = "https://api.github.com"
-MAX_COMMITS = 250  # tope del listado de commits de un PR
-MAX_FILES = 300  # tope del diff de un PR
+MAX_FILES = 3000  # tope del listado de archivos de un PR
 _PER_PAGE = 100
 
 
@@ -30,12 +30,12 @@ class GitHubClient:
             },
         )
 
-    def _request(self, method: str, url: str, **kwargs) -> httpx.Response:
+    def _request(self, method: str, url: str, *, missing_ok: bool = False, **kwargs) -> httpx.Response:
         try:
             response = self._http.request(method, url, **kwargs)
         except httpx.HTTPError as exc:
             raise GitHubError(f"{method} {url}: {type(exc).__name__}") from exc
-        if response.status_code >= 300:
+        if response.status_code >= 300 and not (missing_ok and response.status_code == 404):
             raise GitHubError(f"{method} {url}: HTTP {response.status_code}")
         return response
 
@@ -49,29 +49,29 @@ class GitHubClient:
                 return items
             page += 1
 
-    def _diff(self, url: str) -> str:
-        return self._request("GET", url, headers={"Accept": "application/vnd.github.diff"}).text
-
-    def pull_changes(self, ref: PullRequestRef) -> PullChanges:
+    def pull_files(self, ref: PullRequestRef) -> PullFiles:
         repo = f"/repos/{ref.owner}/{ref.repo}"
         pull = self._request("GET", f"{repo}/pulls/{ref.number}").json()
-        if pull["commits"] > MAX_COMMITS:
-            raise IncompleteReview(f"{ref}: {pull['commits']} commits, más de los {MAX_COMMITS} que se pueden listar")
         if pull["changed_files"] > MAX_FILES:
-            raise IncompleteReview(f"{ref}: {pull['changed_files']} archivos, más de los {MAX_FILES} de un diff")
-        diff = self._diff(f"{repo}/pulls/{ref.number}")
-        history = {}
-        for commit in self._pages(f"{repo}/pulls/{ref.number}/commits"):
-            # Un merge trae los cambios de la otra rama; lo que resuelva ya está en el resultado.
-            if len(commit["parents"]) > 1:
-                continue
-            history[commit["sha"]] = added_blocks(self._diff(f"{repo}/commits/{commit['sha']}"))
-        unreadable = [
-            line.removeprefix("Binary files ").removesuffix(" differ").split(" and ")[-1].removeprefix("b/")
-            for line in diff.split("\n")
-            if line.startswith("Binary files ") and not line.endswith("/dev/null differ")
+            raise IncompleteReview(f"{ref}: {pull['changed_files']} archivos, más de los {MAX_FILES} que se pueden listar")
+        head = pull["head"]["sha"]
+        compare = self._request("GET", f"{repo}/compare/{pull['base']['sha']}...{head}").json()
+        files = [
+            ChangedFile(path=f["filename"], status=f["status"], previous_path=f.get("previous_filename"))
+            for f in self._pages(f"{repo}/pulls/{ref.number}/files")
         ]
-        return PullChanges(final=added_blocks(diff), history=history, unreadable=unreadable)
+        return PullFiles(base_sha=compare["merge_base_commit"]["sha"], head_sha=head, files=files)
+
+    def file_text(self, ref: PullRequestRef, path: str, sha: str) -> str | None:
+        """El contenido en ese commit, o `None` si no existe."""
+        # La ruta puede salir de un archivo del PR: ".." cambiaría la URL que recibe el token.
+        if path.startswith("/") or {"", ".", ".."} & set(path.split("/")):
+            return None
+        url = f"/repos/{ref.owner}/{ref.repo}/contents/{quote(path)}"
+        response = self._request(
+            "GET", url, params={"ref": sha}, headers={"Accept": "application/vnd.github.raw+json"}, missing_ok=True
+        )
+        return None if response.status_code == 404 else response.text
 
     def find_comment(self, ref: PullRequestRef, marker: str) -> int | None:
         """El comentario propio que empieza por `marker`; el de otra persona no cuenta."""

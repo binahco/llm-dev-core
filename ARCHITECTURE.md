@@ -404,7 +404,7 @@ Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versi�
 | 23 | `prompt-twins` | encuentra prompts casi duplicados |
 | 24 | `doc-oracle` | contrasta lo que un repo afirma con lo que hace |
 | 25 | `key-gate` | gateway LLM con acceso por clave |
-| 27 | `pr-guard` | busca claves y secretos en un pull request (aún solo local) |
+| 27 | `pr-guard` | revisa los cambios de prompts de un pull request (aún solo local) |
 
 Deuda visible: los consumidores de las semanas 16 a 25 no tienen CI propio, y cada manifiesto
 declara una versión distinta del core (de 0.3.0 a 1.5.0).
