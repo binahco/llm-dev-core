@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.7.1 — sin publicar
+
+- **`llm-client`: sin cupo del modelo, falla enseguida.** `opencode run` no sale cuando el
+  modelo gratuito rechaza por cupo, así que cada intento esperaba 300 s y se reintentaba.
+  Ahora se lee su log, se detiene al ver el rechazo (`OpenCodeQuotaError`), no se reintenta
+  y `validation.errors` dice el motivo. Un proveedor declara `retryable = False` para que el
+  cliente no repita.
+
 ## v1.7.0 — 2026-12-27 (semana 27, C15)
 
 - **`gh-app` (C15, ADR-14): leer un pull request y dejarle un comentario.** Dice qué

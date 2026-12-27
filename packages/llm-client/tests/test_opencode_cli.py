@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
+from llm_client import CompletionRequest, LlmClient
 from llm_client.provider import ProviderRequest
-from llm_client.providers.opencode_cli import OpenCodeCLI, OpenCodeError
+from llm_client.providers.opencode_cli import OpenCodeCLI, OpenCodeError, OpenCodeQuotaError
 
 REQUEST = ProviderRequest(model="m", messages=[{"role": "user", "content": "hola"}])
 TEXT = {"type": "text", "part": {"type": "text", "text": "respuesta"}}
@@ -76,3 +78,58 @@ def test_stream_entrega_el_texto(tmp_path: Path) -> None:
 def test_binario_inexistente(tmp_path: Path) -> None:
     with pytest.raises(OpenCodeError):
         OpenCodeCLI("m", binary=str(tmp_path / "no-existe")).complete(REQUEST)
+
+
+# Como la escribe `opencode --print-logs` (tomada de un rechazo real).
+def log_line(agent: str) -> str:
+    return (
+        'timestamp=2026-12-27T21:23:51Z level=ERROR run=x message="stream error" providerID=opencode '
+        f'modelID=big-pickle small=false agent={agent} mode=primary error.error="AI_APICallError: '
+        'Free usage limit reached. Free models work in OpenCode"'
+    )
+
+
+def logs(line: str) -> str:
+    return f"print({line!r}, file=sys.stderr, flush=True)\n"
+
+
+def test_sin_cupo_falla_enseguida(tmp_path: Path) -> None:
+    binary = fake(tmp_path, logs(log_line("llm-client")) + "time.sleep(60)")
+    start = time.monotonic()
+    with pytest.raises(OpenCodeQuotaError, match="cupo"):
+        OpenCodeCLI("m", binary=binary, timeout=30).complete(REQUEST)
+    assert time.monotonic() - start < 10
+
+
+@pytest.mark.parametrize(
+    "line",
+    [log_line("title"), "level=ERROR agent=llm-client message=otro", "Free usage limit reached"],
+)
+def test_otras_lineas_del_log_no_cortan_la_respuesta(tmp_path: Path, line: str) -> None:
+    assert OpenCodeCLI("m", binary=fake(tmp_path, logs(line) + emits(TEXT))).complete(REQUEST).text == "respuesta"
+
+
+def test_un_log_enorme_no_bloquea(tmp_path: Path) -> None:
+    body = "sys.stderr.write('x' * 200 + '\\n') if False else sys.stderr.write(('y' * 200 + '\\n') * 5000)\n"
+    assert OpenCodeCLI("m", binary=fake(tmp_path, body + emits(TEXT)), timeout=20).complete(REQUEST).text == "respuesta"
+
+
+@pytest.mark.parametrize("method", ["complete", "stream"])
+def test_el_cliente_no_reintenta_sin_cupo_y_dice_por_que(tmp_path: Path, method: str) -> None:
+    calls = tmp_path / "calls"
+    body = f"open({str(calls)!r}, 'a').write('x')\n" + logs(log_line("llm-client")) + "time.sleep(60)"
+    client = LlmClient(OpenCodeCLI("m", binary=fake(tmp_path, body), timeout=30), consumer_repo="t", retry_base_ms=0)
+    request = CompletionRequest(prompt_id="p", model_alias="m", variables={})
+
+    result = getattr(client, method)(request)
+
+    assert calls.read_text() == "x"
+    assert not result.validation.ok and "cupo" in result.validation.errors[0]
+
+
+def test_un_fallo_pasajero_se_sigue_reintentando(tmp_path: Path) -> None:
+    calls = tmp_path / "calls"
+    body = f"open({str(calls)!r}, 'a').write('x')\nsys.exit(1)"
+    client = LlmClient(OpenCodeCLI("m", binary=fake(tmp_path, body)), consumer_repo="t", retry_base_ms=0, retry_jitter_ms=0)
+    result = client.complete(CompletionRequest(prompt_id="p", model_alias="m", variables={}))
+    assert len(calls.read_text()) > 1 and result.validation.errors == ["sin respuesta"]

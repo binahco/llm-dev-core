@@ -1,6 +1,6 @@
 {
   "generado_por": "scripts/verification_baseline.py",
-  "generado_el": "2026-12-27T11:47:36",
+  "generado_el": "2026-12-27T16:24:53",
   "python": "3.12.13",
   "mediciones": {
     "slice_fidelity": {
@@ -10,11 +10,11 @@
       "docs_parsed": 72,
       "docs_failed_to_parse": 0,
       "parse_error_examples": [],
-      "sections": 307,
-      "sections_exact": 307,
+      "sections": 308,
+      "sections_exact": 308,
       "sections_lossy": 0,
       "fidelity_pct": 100.0,
-      "naive_reading_mismatch": 307,
+      "naive_reading_mismatch": 308,
       "lines_with_content_outside_sections": 771,
       "headings_present_but_absent_from_result": 50,
       "of_which_level1": 50,
@@ -268,8 +268,8 @@
       "clause": "ADR-3 y su enmienda: 14 detectores; exactitud medida sobre corpus real y negativos duros",
       "files_scanned": 202,
       "excluded_pattern_definition_file": "packages/secure-base/src/secure_base/detectors.py",
-      "lines_scanned": 18536,
-      "lines_scanned_production": 11795,
+      "lines_scanned": 18638,
+      "lines_scanned_production": 11840,
       "findings_production": 0,
       "findings_production_by_type": {},
       "findings_in_tests": 67,

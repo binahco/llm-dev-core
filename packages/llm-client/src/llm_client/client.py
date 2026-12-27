@@ -31,6 +31,20 @@ class StreamInterrupted(Exception):
         self.partial_text = partial_text
 
 
+def _retryable(exc: BaseException) -> bool:
+    """Un proveedor declara `retryable = False` cuando repetir no puede cambiar el resultado."""
+    cause = exc.__cause__ if isinstance(exc, StreamInterrupted) else exc
+    return getattr(cause, "retryable", True)
+
+
+def _reason(exc: BaseException | None) -> str:
+    """El motivo solo se publica cuando es definitivo; los demás se quedan en `error_type`."""
+    if exc is None or _retryable(exc):
+        return "sin respuesta"
+    cause = exc.__cause__ if isinstance(exc, StreamInterrupted) else exc
+    return f"sin respuesta: {cause}"
+
+
 def _noop_emitter(_span: Span, _result: CompletionResult | None) -> None:
     return None
 
@@ -153,7 +167,7 @@ class LlmClient:
                 if isinstance(exc, StreamInterrupted) and exc.partial_text.strip():
                     earlier_attempt_had_text = True
                 last_error = exc
-                if attempts > 1 + self.retries:
+                if attempts > 1 + self.retries or not _retryable(exc):
                     break
                 wait = self.retry_base_ms * (2 ** (attempts - 1)) + random.uniform(0, self.retry_jitter_ms)
                 time.sleep(wait / 1000)
@@ -214,7 +228,7 @@ class LlmClient:
             model,
             span,
             final_text,
-            final_validation or ValidationResult(ok=False, errors=["sin respuesta"]),
+            final_validation or ValidationResult(ok=False, errors=[_reason(last_error)]),
             final_usage,
         )
         self.emitter(span, result)
