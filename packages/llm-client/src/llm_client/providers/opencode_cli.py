@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -38,6 +39,17 @@ _ENV = {
 
 class OpenCodeError(ConnectionError):
     """`opencode` no entregó una respuesta utilizable."""
+
+
+class OpenCodeQuotaError(OpenCodeError):
+    """Se agotó el cupo del modelo: repetir la llamada no cambia nada."""
+
+    retryable = False
+
+
+# `opencode run` no sale ante este rechazo: solo lo anota en su log y se queda esperando.
+# Se exige el agente propio (el que pone títulos también falla) y el campo del error.
+_QUOTA = re.compile(rf'level=ERROR\b.*\bagent={AGENT}\b.*error\.error="[^"]*Free usage limit reached')
 
 
 class OpenCodeCLI:
@@ -63,7 +75,11 @@ class OpenCodeCLI:
         return "\n\n".join(f"{m['role']}:\n{m['content']}" for m in request.messages)
 
     def _command(self, prompt: str) -> list[str]:
-        return [self.binary, "run", "--format", "json", "--pure", "--agent", AGENT, "--model", self.model, prompt]
+        return [
+            self.binary, "run", "--format", "json", "--pure",
+            "--print-logs", "--log-level", "ERROR",
+            "--agent", AGENT, "--model", self.model, prompt,
+        ]
 
     def _events(self, request: ProviderRequest) -> Iterator[dict]:
         with tempfile.TemporaryDirectory(prefix="llm-client-") as workdir:
@@ -72,7 +88,7 @@ class OpenCodeCLI:
                     self._command(self._render_prompt(request)),
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
+                    stderr=subprocess.PIPE,
                     text=True,
                     cwd=workdir,
                     env={**os.environ, **_ENV},
@@ -82,6 +98,7 @@ class OpenCodeCLI:
                 raise OpenCodeError(f"no se pudo ejecutar {self.binary!r}: {exc}") from exc
 
             expired = threading.Event()
+            exhausted = threading.Event()
 
             def _kill() -> None:
                 try:
@@ -93,6 +110,15 @@ class OpenCodeCLI:
                 expired.set()
                 _kill()
 
+            def _watch_log() -> None:
+                # Se lee todo aunque ya no interese: un pipe lleno detendría al proceso.
+                for line in proc.stderr:
+                    if not exhausted.is_set() and _QUOTA.search(line):
+                        exhausted.set()
+                        _kill()
+
+            log = threading.Thread(target=_watch_log, daemon=True)
+            log.start()
             watchdog = threading.Timer(self.timeout, _expire)
             watchdog.start()
             try:
@@ -104,6 +130,9 @@ class OpenCodeCLI:
                     if isinstance(event, dict):
                         yield event
                 code = proc.wait()
+                log.join(timeout=5)
+                if exhausted.is_set():
+                    raise OpenCodeQuotaError(f"se agotó el cupo gratuito de {self.model}; no se reintenta")
                 if expired.is_set():
                     raise OpenCodeError(f"opencode no respondió en {self.timeout:g}s")
                 if code != 0:
@@ -113,7 +142,9 @@ class OpenCodeCLI:
                 if proc.poll() is None:
                     _kill()
                     proc.wait()
+                log.join(timeout=5)
                 proc.stdout.close()
+                proc.stderr.close()
 
     def _parts(self, request: ProviderRequest) -> Iterator[tuple[str, TokenUsage | None]]:
         """(texto, uso) por evento; falla si hubo error, herramientas o nada que decir."""
