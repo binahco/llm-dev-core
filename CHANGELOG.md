@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.7.0 — sin publicar (semana 27, C15)
+## v1.7.0 — 2026-12-27 (semana 27, C15)
 
 - **`gh-app` (C15, ADR-14): leer un pull request y dejarle un comentario.** Dice qué
   archivos cambia, entrega su contenido antes y después y mantiene un único comentario
@@ -8,6 +8,7 @@
   `pydantic` + `httpx`, con transporte inyectable.
 - Primer consumidor: `pr-guard` (sem. 27) — revisa los cambios de prompts de un PR.
 - Todavía no es una GitHub App: se ejecuta a mano con un token.
+- 268 tests en el core.
 
 ## v1.6.1 — 2026-12-27
 

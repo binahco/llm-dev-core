@@ -341,10 +341,10 @@ La regla es simple: si no puedes pagar el eval de forma repetible, el eval está
 
 ## 10. Estado actual
 
-Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versión está en
+Corte: 2026-12-27, semana 27. El detalle de cada versión está en
 `CHANGELOG.md`; el de cada consumidor, en su README.
 
-- **Versión:** 1.6.1, publicada en PyPI como una sola dist `llm-dev-core` (D1). La publicación
+- **Versión:** 1.7.0, publicada en PyPI como una sola dist `llm-dev-core` (D1). La publicación
   sale del tag `v*` (workflow `publish.yml`, trusted publishing OIDC, sin tokens guardados).
 - **Hitos:** v1.0 en la semana 13 (contratos estables, semver). El de la semana 26 cerró la
   auditoría de seguridad con los hallazgos graves corregidos (v1.6.0). No hubo cambios
@@ -360,20 +360,20 @@ Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versi�
 
 | Módulo | ADR | Semilla (sem.) | Consumidores |
 |---|---|---|---|
-| `llm-client` | 1 | 2 · `commit-cli` | 22 |
-| `schema-validate` | 2 | 3 · `release-scribe` | 21 |
-| `secure-base` | 3 | 4 · `sec-check` | 14 |
-| `test-kit` | 4 | 5 · `bench-runner` | 22 |
+| `llm-client` | 1 | 2 · `commit-cli` | 23 |
+| `schema-validate` | 2 | 3 · `release-scribe` | 22 |
+| `secure-base` | 3 | 4 · `sec-check` | 15 |
+| `test-kit` | 4 | 5 · `bench-runner` | 23 |
 | `web-api-base` | 5 | 6 · `eval-api` | 6 |
 | `ci-pack` | 6 | 7 · `ci-scribe` | 7 |
-| `cache-ratelimit` | 7 | 8 · `llm-gateway` | 16 |
+| `cache-ratelimit` | 7 | 8 · `llm-gateway` | 17 |
 | `bot-base` | 8 | 9 · `fleet-bot` | 3 |
 | `parser-io` | 9 | 10 · `content-ray` | 8 |
 | `diff-engine` | 10 | 19 · `cassette-diff` | 2 |
 | `agent-loop` | 11 | 21 · `checklist-walker` | 2 |
 | `vector-core` | 12 | 23 · `prompt-twins` | 1 |
 | `auth-base` | 13 | 25 · `key-gate` | 1 |
-| `gh-app` (sin publicar) | 14 | 27 · `pr-guard` | 1 |
+| `gh-app` | 14 | 27 · `pr-guard` | 1 |
 
 `vector-core`, `auth-base` y `gh-app` esperan segundo consumidor. La regla de las 13 semanas
 (§6) les vence en las semanas 36, 38 y 40 (`docs/runbooks/expulsion.md`).
@@ -404,7 +404,7 @@ Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versi�
 | 23 | `prompt-twins` | encuentra prompts casi duplicados |
 | 24 | `doc-oracle` | contrasta lo que un repo afirma con lo que hace |
 | 25 | `key-gate` | gateway LLM con acceso por clave |
-| 27 | `pr-guard` | revisa los cambios de prompts de un pull request (aún solo local) |
+| 27 | `pr-guard` | revisa los cambios de prompts de un pull request |
 
 Deuda visible: los consumidores de las semanas 16 a 25 no tienen CI propio, y cada manifiesto
 declara una versión distinta del core (de 0.3.0 a 1.5.0).
