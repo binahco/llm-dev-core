@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.8.0 — sin publicar (semana 28, C16)
+
+- **`scraper` (C16, ADR-15): el texto principal de una página pública, con límites.** Solo
+  direcciones públicas (también en cada redirección y contra la IP comprobada), `robots.txt`
+  con comodines, pausa por sitio y tope de tamaño y tiempo. Poco texto es un error, no una
+  página vacía. No ejecuta JavaScript.
+- Dependencia opcional: `llm-dev-core[scraper]` trae `trafilatura`; el resto no la instala.
+- Primer consumidor: `page-watch` (sem. 28) — qué cambió en las páginas que vigilas.
+
 ## v1.7.1 — sin publicar
 
 - **`llm-client`: sin cupo del modelo, falla enseguida.** `opencode run` no sale cuando el

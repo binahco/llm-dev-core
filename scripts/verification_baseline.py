@@ -44,6 +44,7 @@ CONSUMERS = [
     "doc-oracle",
     "key-gate",
     "pr-guard",
+    "page-watch",
 ]
 
 

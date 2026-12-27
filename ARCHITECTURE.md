@@ -351,7 +351,7 @@ Corte: 2026-12-27, semana 27. El detalle de cada versión está en
   rompientes, así que no hay v2.0: sigue pendiente de justificarse con `cost-obs` (sem. 39).
 - **Compat check (§6.1):** corre en cada pull request contra 5 consumidores. `main` no tiene
   protección de rama: el check avisa, no bloquea.
-- **Enforcement:** ADR-0 … ADR-14 en `docs/decisions/`, plantillas en `templates/`, guías en
+- **Enforcement:** ADR-0 … ADR-15 en `docs/decisions/`, plantillas en `templates/`, guías en
   `docs/runbooks/`, `make validate`, `make compat` y `make validate-consumer CONSUMER=../<repo>`.
 
 ### Módulos
@@ -360,25 +360,26 @@ Corte: 2026-12-27, semana 27. El detalle de cada versión está en
 
 | Módulo | ADR | Semilla (sem.) | Consumidores |
 |---|---|---|---|
-| `llm-client` | 1 | 2 · `commit-cli` | 23 |
-| `schema-validate` | 2 | 3 · `release-scribe` | 22 |
-| `secure-base` | 3 | 4 · `sec-check` | 15 |
-| `test-kit` | 4 | 5 · `bench-runner` | 23 |
+| `llm-client` | 1 | 2 · `commit-cli` | 24 |
+| `schema-validate` | 2 | 3 · `release-scribe` | 23 |
+| `secure-base` | 3 | 4 · `sec-check` | 16 |
+| `test-kit` | 4 | 5 · `bench-runner` | 24 |
 | `web-api-base` | 5 | 6 · `eval-api` | 6 |
 | `ci-pack` | 6 | 7 · `ci-scribe` | 7 |
-| `cache-ratelimit` | 7 | 8 · `llm-gateway` | 17 |
-| `bot-base` | 8 | 9 · `fleet-bot` | 3 |
+| `cache-ratelimit` | 7 | 8 · `llm-gateway` | 18 |
+| `bot-base` | 8 | 9 · `fleet-bot` | 4 |
 | `parser-io` | 9 | 10 · `content-ray` | 8 |
-| `diff-engine` | 10 | 19 · `cassette-diff` | 2 |
+| `diff-engine` | 10 | 19 · `cassette-diff` | 3 |
 | `agent-loop` | 11 | 21 · `checklist-walker` | 2 |
 | `vector-core` | 12 | 23 · `prompt-twins` | 1 |
 | `auth-base` | 13 | 25 · `key-gate` | 1 |
 | `gh-app` | 14 | 27 · `pr-guard` | 1 |
+| `scraper` (sin publicar) | 15 | 28 · `page-watch` | 1 |
 
-`vector-core`, `auth-base` y `gh-app` esperan segundo consumidor. La regla de las 13 semanas
-(§6) les vence en las semanas 36, 38 y 40 (`docs/runbooks/expulsion.md`).
+`vector-core`, `auth-base`, `gh-app` y `scraper` esperan segundo consumidor. La regla de las
+13 semanas (§6) les vence en las semanas 36, 38, 40 y 41 (`docs/runbooks/expulsion.md`).
 
-### Consumidores (23)
+### Consumidores (24)
 
 | Sem. | Repo | Qué hace |
 |---|---|---|
@@ -405,6 +406,7 @@ Corte: 2026-12-27, semana 27. El detalle de cada versión está en
 | 24 | `doc-oracle` | contrasta lo que un repo afirma con lo que hace |
 | 25 | `key-gate` | gateway LLM con acceso por clave |
 | 27 | `pr-guard` | revisa los cambios de prompts de un pull request |
+| 28 | `page-watch` | qué cambió en las páginas que vigilas (aún solo local) |
 
 Deuda visible: los consumidores de las semanas 16 a 25 no tienen CI propio, y cada manifiesto
 declara una versión distinta del core (de 0.3.0 a 1.5.0).

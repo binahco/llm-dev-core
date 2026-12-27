@@ -1,23 +1,23 @@
 {
   "generado_por": "scripts/verification_baseline.py",
-  "generado_el": "2026-12-27T16:24:53",
+  "generado_el": "2026-12-27T16:25:38",
   "python": "3.12.13",
   "mediciones": {
     "slice_fidelity": {
       "name": "slice_fidelity",
       "clause": "ADR-9 §4: la rebanada (line_start, line_end) del original es el body de la sección",
-      "files": 72,
-      "docs_parsed": 72,
+      "files": 75,
+      "docs_parsed": 75,
       "docs_failed_to_parse": 0,
       "parse_error_examples": [],
-      "sections": 308,
-      "sections_exact": 308,
+      "sections": 321,
+      "sections_exact": 321,
       "sections_lossy": 0,
       "fidelity_pct": 100.0,
-      "naive_reading_mismatch": 308,
-      "lines_with_content_outside_sections": 771,
-      "headings_present_but_absent_from_result": 50,
-      "of_which_level1": 50,
+      "naive_reading_mismatch": 321,
+      "lines_with_content_outside_sections": 786,
+      "headings_present_but_absent_from_result": 52,
+      "of_which_level1": 52,
       "of_which_level2_plus": 0,
       "lossy_examples": [],
       "uncovered_examples": [
@@ -38,7 +38,7 @@
     "idempotence": {
       "name": "parse_determinism",
       "clause": "ADR-9: el mismo source + contenido produce el mismo ParsedDocument",
-      "identical": 72,
+      "identical": 75,
       "different": 0
     },
     "empty_heading": {
@@ -266,24 +266,24 @@
     "detectors": {
       "name": "detectors_on_real_corpus",
       "clause": "ADR-3 y su enmienda: 14 detectores; exactitud medida sobre corpus real y negativos duros",
-      "files_scanned": 202,
+      "files_scanned": 214,
       "excluded_pattern_definition_file": "packages/secure-base/src/secure_base/detectors.py",
-      "lines_scanned": 18638,
-      "lines_scanned_production": 11840,
+      "lines_scanned": 19540,
+      "lines_scanned_production": 12429,
       "findings_production": 0,
       "findings_production_by_type": {},
-      "findings_in_tests": 67,
+      "findings_in_tests": 79,
       "findings_tests_by_type": {
         "github_token": 19,
         "assigned_secret": 10,
         "bearer": 2,
-        "email": 7,
+        "ipv4": 12,
+        "url_userinfo": 4,
+        "email": 8,
         "aws_access_key": 1,
         "private_key": 4,
-        "url_userinfo": 3,
         "phone": 14,
         "credit_card": 2,
-        "ipv4": 2,
         "jwt": 1,
         "llm_api_key": 2
       },
@@ -461,10 +461,10 @@
     "evidence_self_audit": {
       "name": "evidence_self_audit",
       "clause": "cada 0 de la página dice si es un costo medido o un dato ausente, y ninguna fila usa el precio de un modelo que la tabla de precios no conoce",
-      "consumers_in_page": 23,
-      "manifests_on_disk": 23,
+      "consumers_in_page": 24,
+      "manifests_on_disk": 24,
       "filas_con_datos_de_llamada": 23,
-      "filas_totales": 23,
+      "filas_totales": 24,
       "calls_spans": 0,
       "calls_cassette": 73,
       "tokens_in": 723383,
@@ -478,10 +478,10 @@
     "docs_claims": {
       "name": "docs_claims_executable",
       "clause": "toda cifra de contrato citada en un README coincide con el código o el disco",
-      "readmes": 23,
+      "readmes": 24,
       "cifras_por_categoria": {
-        "identificador": 65,
-        "cronologia": 59,
+        "identificador": 66,
+        "cronologia": 60,
         "http": 22,
         "contrato": 20,
         "referencia": 16,
@@ -492,7 +492,7 @@
       "claims_verificados": 20,
       "claims_falsos": [],
       "campos_span_en_codigo": 20,
-      "adrs_en_disco": 15,
+      "adrs_en_disco": 16,
       "nota": "solo 'contrato' exige verificación; puerto, código HTTP, configuración, cronología, fecha y ejemplo se excluyen del criterio por no ser afirmaciones sobre el comportamiento"
     }
   }

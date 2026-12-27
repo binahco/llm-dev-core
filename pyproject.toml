@@ -1,6 +1,6 @@
 [project]
 name = "llm-dev-core"
-version = "1.7.1"
+version = "1.8.0"
 description = "Núcleo versionado del que dependen 52 proyectos en 52 semanas: un solo sistema acumulativo."
 authors = [{ name = "binahco", email = "binahco.sas@gmail.com" }]
 requires-python = ">=3.12"
@@ -11,6 +11,10 @@ dependencies = [
     "fastapi>=0.115",
     "starlette>=0.40",
 ]
+
+[project.optional-dependencies]
+# Solo para `scraper`: trae lxml y compañía, que el resto del core no necesita.
+scraper = ["trafilatura>=2.0,<3"]
 
 [build-system]
 requires = ["hatchling"]
@@ -32,13 +36,14 @@ packages = [
     "packages/vector-core/src/vector_core",
     "packages/auth-base/src/auth_base",
     "packages/gh-app/src/gh_app",
+    "packages/scraper/src/scraper",
 ]
 
 [tool.uv.workspace]
 members = ["packages/*"]
 
 [dependency-groups]
-dev = ["pytest>=8,<9"]
+dev = ["pytest>=8,<9", "trafilatura>=2.0,<3"]
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "tests"]
