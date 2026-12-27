@@ -341,14 +341,71 @@ La regla es simple: si no puedes pagar el eval de forma repetible, el eval está
 
 ## 10. Estado actual
 
-- **Versión:** v1.0 (hito de la semana 13: contratos estables, semver)
-- **Módulos existentes:** `packages/llm-client` v0.1.0 (seed sem. 2) — `complete`/`stream`, retry+backoff+jitter, reparación con tope, cap de costo, cache, span de 20 campos, record/replay nativo, transportes `opencode` (sesión local sin API key) y `openai-compatible` (HTTP). `packages/schema-validate` v0.1.0 (seed sem. 3) — validación Pydantic de la salida LLM (ADR-2): JSON con/sin caretas, errores campo a campo, registro `SchemaId → modelo`, `parsed` en `ValidationResult`; compone con `llm-client` vía el hook `validator` (que respeta el contrato `schema=None → ok` desde v0.5). `packages/secure-base` v0.1.0 (seed sem. 4) — utilidad de máscara (ADR-3): `detect`/`redact`/`sanitize_for_prompt`/`assert_redacted` + `SecurityProfile`; máscara unidireccional y determinista (placeholder `[REDACTED:<tipo>:<n>]`), 9 detectores (exactitud auditada en la sem. 7), hoja de la seguridad (no depende de `llm-client` ni `schema-validate`); compone en los renderers, antes de que el texto cruce al proveedor. `packages/test-kit` v0.1.0 (seed sem. 5) — los tests de prompts son datasets (ADR-4): `EvalDataset.from_jsonl` (casos `{prompt_id, prompt_version, input, expected, criteria}`), tres criterios deterministas (`deterministic_match`, `json_match`, `schema_match`), runner agnóstico del transporte (`judge: EvalCase → CompletionResult` inyectado), modo `smoke`/`full`, umbral y costo acumulado (§8.1). `packages/web-api-base` v0.1.0 (seed sem. 6) — FastAPI LLM-ready (ADR-5): `create_app(title, version, *, client)` expone `GET /health` y `POST /llm` (pipeline completo de `llm-client` con la validez como gate: 422 `salida_no_validada`), errores uniformes (429 `presupuesto_excedido`, 422, 502 `proveedor_indisponible`, 500 `error_interno`), `llm_complete`/`sse_response` para reuso; composición, no acoplamiento — recibe el `client` ya cableado y **no** importa `test-kit`. `packages/ci-pack` v0.1.0 (seed sem. 7) — compliance y evidencia automaticables (ADR-6): `lints` (`run_lints`/`lint_imports`/`lint_inline_prompts`/`lint_secrets`) sobre el código de cada consumidor — lo que cruza al proveedor (cassettes, prompts, evals, src) se audita, lo que no viaja (tests, scripts) se salta; `metrics` (`collect` desde `core-consumer.yml` + spans de `llm-client`, `render` como HTML) alimentando la página de evidencia (§10.1); `jobs` (`render_eval_smoke_job`) generando los `eval-smoke.yml` de la flota con el layout local reproducible en CI. `packages/cache-ratelimit` v0.1.0 (seed sem. 8) — caché y ritmo como *política de composición* (ADR-7): `RateLimiter` (token bucket `rpm`/`burst`, reloj inyectable para CI determinista), `ThrottledProvider` y `CachedProvider` (TTL + poda) implementan `Provider` y se enchufan donde hoy se enchufa cualquier provider — la hoja de `llm-client` no cambia. `packages/bot-base` v0.1.0 (seed sem. 9) — recurrencia programada determinista (ADR-8): `Schedule` (intervalo monótono o predicado de calendario, reloj inyectable), `RunStore`/`JsonRunStore` (idempotencia por última corrida, escritura atómica), `Task` + `run_tasks` con `Digest` (ok/skipped/failed, fallos visibles); no depende del core (pydantic + stdlib) y el LLM se compone en el consumidor. `packages/parser-io` v0.1.0 (seed sem. 10) — capa de lectura de archivos (ADR-9): `parse`/`iter_documents` normalizan `markdown`/`csv`/`json` a `ParsedDocument` determinista (secciones con anchor y `line_start`/`line_end`, tablas con línea, `approx_tokens` para ventanas de prompt), `ParseError` tipado con `source`+`line`; hoja (pydantic + stdlib, no importa `llm-client`) — sirve de base a `docs-gen` (sem. 12), `vector-core` (sem. 16), `diff-engine` (sem. 19) y `scraper` (sem. 28).
-- **Consumidores:** `Proyectos/commit-cli` (sem. 2) — CLI que propone mensajes de commit desde `git diff`; `Proyectos/release-scribe` (sem. 3) — release notes JSON validadas por `schema-validate` desde `git log`; `Proyectos/sec-check` (sem. 4) — escáner de secretos con triaje LLM: redacta con `secure-base` y aborta si `assert_redacted` no es vacío, reporte `sec-findings-v1` validado por `schema-validate`; `Proyectos/bench-runner` (sem. 5) — CLI de evals con datasets congelados y umbral (exit 0/1/2) cuyo propio prompt `regression-report-generator` (triaje de regresión en `modo json`/`modo texto`) nace evaluado: dogfood del seed, reusa `llm-client` + `schema-validate` + `test-kit`, cassettes reales para CI determinista (D4); `Proyectos/eval-api` (sem. 6) — "bench-runner como servicio": FastAPI sobre `web-api-base` con `POST /evals/run` (test-kit por HTTP, 422 `dataset_invalido`) y `POST /summarize` (prompt `eval-summarizer`, schema `eval-summary-v1`), cuyo resumidor nace evaluado: dogfood del conjunto `test-kit` + `web-api-base`; `Proyectos/ci-scribe` (sem. 7) — fleet ops + evidencia: CLI `eval`/`audit`/`evidence` y Web API sobre la base (`POST /fleet/audit` con los lints de `ci-pack`, `POST /fleet/triage` con el prompt `eval-triage-generator`), nace evaluado y su página de evidencia la regenera él mismo con `ci-pack.metrics`; `Proyectos/llm-gateway` (sem. 8) — proxy HTTP con caché y límite de ritmo sobre `web-api-base`: `POST /llm` con la cadena `ThrottledProvider(CachedProvider)` de `cache-ratelimit`, `GET /gateway/stats` (bucket + hits/miss) y cabecera `X-Cache`, nace evaluado y con CI determinista.  `Proyectos/fleet-bot` (sem. 9) — ciclo matutino de la flota: audit (`ci-pack.lints`) + evidencia + digest LLM del día (`daily-digest-generator`), con el lock de recurrencia de `bot-base` en `.bot/state.json` (idempotencia por día), nace evaluado y con CI determinista.  `Proyectos/content-ray` (sem. 10) — escáner de corpus: `content-ray scan --dir ../llm-dev-core/docs/` normaliza los `.md` con `parser-io` a secciones/tablas con mapeo a línea y produce un digest LLM validado (`content-scan-generator` → `content-summary-v1`), con `secure-base` (sanitizar antes del prompt) y `cache-ratelimit` (TTL por archivo); nace evaluado y con CI determinista.  `Proyectos/evidence-api` (sem. 11) — dashboard vivo de la flota sobre `web-api-base`: `GET /evidence` sirve la página de evidencia (§10.1) en vivo desde `ci-pack.metrics` (sin `make validate`), `GET /fleet/status` devuelve la matriz por-repo descubriendo los manifiestos en `../`, y `GET /fleet/digest` da el veredicto LLM validado (`fleet-digest-generator` → `fleet-digest-v1`, caché TTL diaria); composición 70/30, nace evaluado y con CI determinista.  `Proyectos/docs-gen` (sem. 12) — sitio de documentación desde los ADRs del core: `parser-io` normaliza cada ADR y el cuerpo de las páginas sale sin LLM; la única salida de modelo es la narrativa validada (`site-digest-generator` → `site-digest-v1`), con render determinista; nace evaluado y con CI determinista.  `Proyectos/core-smoke` (sem. 13) — smoke de publicación: importa los diez paquetes públicos desde la **dist publicada** `llm-dev-core>=1.0.0` y falla (exit 1) si alguno no carga o la versión no es 1.x, más veredicto LLM validado (`core-health-generator` → `core-health-v1`); es el consumidor que verifica el v1.0 en PyPI, no el árbol de trabajo.  **Retrofit #0 (sem. 6):** los prompts de los consumidores 2–4 pasaron de seed de 1 caso a datasets congelados reales (3 casos) + cassettes; **sem. 7:** la auditoría de flota con `ci-pack.lints` endureció el detector `bearer` de `secure-base` y aseguró las fixtures de `sec-check` (cassette re-grabado sin credenciales residuales); deuda CI de `bench-runner` cerrada (su `eval-smoke.yml` nace de `ci_pack.jobs`). Los doce dependen de la dist unificada `llm-dev-core` (los consumidores 2–12, editable durante el desarrollo; `core-smoke` además la instala desde PyPI para verificar la publicación). La métrica de reutilización real se mide en §10.1 desde el corte semanal.
-- **Empaquetado:** una sola dist `llm-dev-core` (D1) publicada en PyPI: `llm_client`, `schema_validate`, `secure_base`, `test_kit`, `web_api_base`, `ci_pack`, `cache_ratelimit`, `bot_base` y `parser_io` top-level. La publicación es automática desde tag `v*` vía trusted publishing OIDC (workflow `publish.yml`, sin tokens guardados). FastAPI, starlette y PyYAML son dependencias obligatorias del wheel (ADR-5, ADR-6).
-- **Enforcement:** ADR-0 … ADR-9 (`parser-io-contract`) en `docs/decisions/`, plantillas en `templates/`, `make validate` (estructura + tests + regeneración de la evidencia) y `make validate-consumer CONSUMER=../<repo>`.
-- **Pasos por semana según el plan:** se mantiene el calendario semanal (estructura C1–C18 de §5, armonizada en la sem. 3): `schema-validate` (sem. 3), `secure-base` (sem. 4), `test-kit` (sem. 5), `web-api-base` (sem. 6), `ci-pack` (sem. 7), `cache-ratelimit` (sem. 8), `bot-base` (sem. 9), `parser-io` (sem. 10), `docs-gen` (sem. 12), ... hasta `cost-obs` (sem. 39).
-- **Hito v1.0 (alcanzado, sem. 13):** diez módulos (ADR-0 … ADR-9) y doce consumidores reales. Los contratos pasan a estables: semver mayor desde v1.0.0, sin cambios rompientes previstos desde 0.10.0 y deprecación explícita antes que sorpresa (D3 deja de aplicar el "puede romperse sin aviso" del `0.x`). La semana 13 no añade superficie: es consolidación (D10). Matriz repo × versión mixta a propósito — los consumidores 2–12 siguen en `^0.x` sin migración forzada; los nuevos pueden pedir `^1.0`.
-- **Próximo hito:** v2.0 cuando `cost-obs` (sem. 39) y la auditoría de endurecimiento (sem. 26) lo justifiquen; hasta entonces, el core es estable y acumula.
+Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versión está en
+`CHANGELOG.md`; el de cada consumidor, en su README.
+
+- **Versión:** 1.6.1, publicada en PyPI como una sola dist `llm-dev-core` (D1). La publicación
+  sale del tag `v*` (workflow `publish.yml`, trusted publishing OIDC, sin tokens guardados).
+- **Hitos:** v1.0 en la semana 13 (contratos estables, semver). El de la semana 26 cerró la
+  auditoría de seguridad con los hallazgos graves corregidos (v1.6.0). No hubo cambios
+  rompientes, así que no hay v2.0: sigue pendiente de justificarse con `cost-obs` (sem. 39).
+- **Compat check (§6.1):** corre en cada pull request contra 5 consumidores. `main` no tiene
+  protección de rama: el check avisa, no bloquea.
+- **Enforcement:** ADR-0 … ADR-13 en `docs/decisions/`, plantillas en `templates/`, guías en
+  `docs/runbooks/`, `make validate`, `make compat` y `make validate-consumer CONSUMER=../<repo>`.
+
+### Módulos
+
+«Consumidores» cuenta los manifiestos que declaran el módulo en `reused_modules`.
+
+| Módulo | ADR | Semilla (sem.) | Consumidores |
+|---|---|---|---|
+| `llm-client` | 1 | 2 · `commit-cli` | 22 |
+| `schema-validate` | 2 | 3 · `release-scribe` | 21 |
+| `secure-base` | 3 | 4 · `sec-check` | 14 |
+| `test-kit` | 4 | 5 · `bench-runner` | 22 |
+| `web-api-base` | 5 | 6 · `eval-api` | 6 |
+| `ci-pack` | 6 | 7 · `ci-scribe` | 7 |
+| `cache-ratelimit` | 7 | 8 · `llm-gateway` | 16 |
+| `bot-base` | 8 | 9 · `fleet-bot` | 3 |
+| `parser-io` | 9 | 10 · `content-ray` | 8 |
+| `diff-engine` | 10 | 19 · `cassette-diff` | 2 |
+| `agent-loop` | 11 | 21 · `checklist-walker` | 2 |
+| `vector-core` | 12 | 23 · `prompt-twins` | 1 |
+| `auth-base` | 13 | 25 · `key-gate` | 1 |
+
+`vector-core` y `auth-base` esperan segundo consumidor. La regla de las 13 semanas (§6) les
+vence en las semanas 36 y 38 (`docs/runbooks/expulsion.md`).
+
+### Consumidores (22)
+
+| Sem. | Repo | Qué hace |
+|---|---|---|
+| 2 | `commit-cli` | propone mensajes de commit desde `git diff` |
+| 3 | `release-scribe` | notas de versión desde `git log` |
+| 4 | `sec-check` | escáner de secretos con triaje LLM |
+| 5 | `bench-runner` | evals con datasets congelados y umbral |
+| 6 | `eval-api` | las evals como servicio web |
+| 7 | `ci-scribe` | auditoría, evidencia y triaje de la flota |
+| 8 | `llm-gateway` | proxy LLM con caché y límite de ritmo |
+| 9 | `fleet-bot` | ciclo diario: auditoría, evidencia y resumen |
+| 10 | `content-ray` | escáner de documentos con resumen validado |
+| 11 | `evidence-api` | evidencia y estado de la flota en vivo |
+| 12 | `docs-gen` | sitio de documentación desde los ADRs |
+| 13 | `core-smoke` | verifica la dist publicada en PyPI |
+| 16 | `triage-bot` | triaje de issues abiertos |
+| 17 | `prompt-hub` | catálogo web de los prompts de la flota |
+| 18 | `smoke-bot` | eval-smoke diario de la flota |
+| 19 | `cassette-diff` | deriva del modelo entre grabaciones |
+| 20 | `adr-index` | búsqueda en los ADRs |
+| 21 | `checklist-walker` | un agente recorre un checklist sobre un repo |
+| 22 | `release-walker` | control previo a publicar, con agente |
+| 23 | `prompt-twins` | encuentra prompts casi duplicados |
+| 24 | `doc-oracle` | contrasta lo que un repo afirma con lo que hace |
+| 25 | `key-gate` | gateway LLM con acceso por clave |
+
+Deuda visible: los consumidores de las semanas 16 a 25 no tienen CI propio, y cada manifiesto
+declara una versión distinta del core (de 0.3.0 a 1.5.0).
 
 ### 10.1 La página de evidencia
 

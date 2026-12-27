@@ -1,23 +1,23 @@
 {
   "generado_por": "scripts/verification_baseline.py",
-  "generado_el": "2026-12-27T10:36:27",
+  "generado_el": "2026-12-27T10:49:49",
   "python": "3.12.13",
   "mediciones": {
     "slice_fidelity": {
       "name": "slice_fidelity",
       "clause": "ADR-9 §4: la rebanada (line_start, line_end) del original es el body de la sección",
-      "files": 66,
-      "docs_parsed": 66,
+      "files": 69,
+      "docs_parsed": 69,
       "docs_failed_to_parse": 0,
       "parse_error_examples": [],
-      "sections": 285,
-      "sections_exact": 285,
+      "sections": 294,
+      "sections_exact": 294,
       "sections_lossy": 0,
       "fidelity_pct": 100.0,
-      "naive_reading_mismatch": 285,
-      "lines_with_content_outside_sections": 749,
-      "headings_present_but_absent_from_result": 46,
-      "of_which_level1": 46,
+      "naive_reading_mismatch": 294,
+      "lines_with_content_outside_sections": 755,
+      "headings_present_but_absent_from_result": 48,
+      "of_which_level1": 48,
       "of_which_level2_plus": 0,
       "lossy_examples": [],
       "uncovered_examples": [
@@ -38,7 +38,7 @@
     "idempotence": {
       "name": "parse_determinism",
       "clause": "ADR-9: el mismo source + contenido produce el mismo ParsedDocument",
-      "identical": 66,
+      "identical": 69,
       "different": 0
     },
     "empty_heading": {

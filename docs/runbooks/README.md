@@ -1,13 +1,12 @@
 # Runbooks
 
-Procedimientos documentados para situaciones que no deberían improvisarse. Estado actual: índices vacíos — los runbooks se escriben cuando existe contenido real.
+Procedimientos para situaciones que no deberían improvisarse.
 
-## Previstos
+| Runbook | Cuándo |
+|---|---|
+| [Degradación](degradacion.md) | el compat check falla o una versión publicada rompe a un consumidor |
+| [Re-baseline](re-baseline.md) | cambia un prompt, un modelo o un dataset congelado |
+| [Expulsión](expulsion.md) | un módulo sigue sin segundo consumidor tras 13 semanas |
 
-| Runbook | Cuándo | Estado |
-|---|---|---|
-| **Degradación** (compat-last-5 FAIL → revert/hotfix/bump) | sem. 13, con v1.0 | pendiente |
-| **Re-baseline** de un dataset congelado | sem. 5+, con test-kit | pendiente |
-| **Expulsión** de un módulo seed sin segundo consumidor | sem. 15+ | pendiente |
-
-Regla general (§3.1, §8.1): la degradación del core nunca queda rota en `main`; el re-baseline nunca es un ajuste silencioso; la expulsión siempre con migración documentada.
+Regla general (§6.1, §8.1): la degradación del core nunca queda rota en `main`; el re-baseline
+nunca es un ajuste silencioso; la expulsión siempre va con migración documentada.
