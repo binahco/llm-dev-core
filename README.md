@@ -6,7 +6,7 @@ Núcleo versionado y publicado del que dependen 52 proyectos en 52 semanas: un s
 
 Toda llamada a un LLM pasa por `llm-client`, toda salida no confiable pasa por `schema-validate`, todo prompt vive en `prompt-registry`. Ver `ARCHITECTURE.md` para la tesis, las decisiones (D1–D12) y las métricas verificables.
 
-- **Estado:** v1.6.1 · Semana 26 (hito de endurecimiento: 13 módulos, 22 consumidores)
+- **Estado:** v1.7.0 · Semana 27 (14 módulos, 23 consumidores)
 - **Stack:** Python 3.12+ (ADR-0, `docs/decisions/0000-stack.md`)
 - **Estructura:** `packages/` (módulos), `templates/` (consumidor clonable), `scripts/` (verificación), `docs/`
 - **Empaquetado:** una sola dist `llm-dev-core` (D1): `llm_client`, `schema_validate`, `secure_base`, `test_kit`, `web_api_base`, `ci_pack`, `cache_ratelimit`, `bot_base`, `parser_io`, `diff_engine`, `agent_loop`, `vector_core`, `auth_base` y `gh_app` top-level; los consumidores dependen de la dist (`llm-dev-core`), nunca de módulos sueltos — `^0.x` los que nacieron antes del v1.0, `^1.0` los nuevos (`core-smoke`).
