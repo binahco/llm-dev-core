@@ -1,4 +1,4 @@
-"""Tests de gh-app: diff, referencias y cliente contra una API falsa (D4, sin red)."""
+"""Tests de gh-app: referencias y cliente contra una API falsa (D4, sin red)."""
 
 from __future__ import annotations
 
@@ -7,41 +7,9 @@ import json
 import httpx
 import pytest
 
-from gh_app import GitHubClient, GitHubError, IncompleteReview, PullRequestRef, added_blocks
+from gh_app import GitHubClient, GitHubError, IncompleteReview, PullRequestRef
 
-DIFF = """diff --git a/app.py b/app.py
---- a/app.py
-+++ b/app.py
-@@ -1,3 +1,4 @@
- uno
--dos
-+DOS
-+++ tres
- cuatro
-@@ -10,0 +12,2 @@
-+doce
-+trece
-\\ No newline at end of file
-diff --git a/viejo.py b/viejo.py
---- a/viejo.py
-+++ /dev/null
-@@ -1 +0,0 @@
--adiós
-diff --git a/logo.png b/logo.png
-Binary files /dev/null and b/logo.png differ
-"""
 MARK = "<!-- bot -->"
-
-
-class TestDiff:
-    def test_bloques_con_su_linea(self) -> None:
-        assert [(b.path, b.start_line, b.text) for b in added_blocks(DIFF)] == [
-            ("app.py", 2, "DOS\n++ tres"),
-            ("app.py", 12, "doce\ntrece"),
-        ]
-
-    def test_diff_vacio(self) -> None:
-        assert added_blocks("") == []
 
 
 class TestRef:
@@ -56,17 +24,14 @@ class TestRef:
 
 
 class FakeGitHub:
-    def __init__(self, *, comments=(), commits=None, pull=None) -> None:
-        self.comments = list(comments)
-        self.commits = commits if commits is not None else [{"sha": "a1", "parents": [1]}]
-        self.pull = pull or {"commits": 1, "changed_files": 3}
+    def __init__(self, *, comments=(), changed_files=2) -> None:
+        self.comments, self.changed_files = list(comments), changed_files
         self.sent: list[tuple[str, str, dict]] = []
-        self.paths: list[str] = []
+        self.urls: list[str] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
-        self.paths.append(path)
-        wants_diff = request.headers["accept"].endswith(".diff")
+        self.urls.append(str(request.url))
         if request.method != "GET":
             self.sent.append((request.method, path, json.loads(request.content)))
             return httpx.Response(201, json={"html_url": "https://github.com/c"})
@@ -74,11 +39,21 @@ class FakeGitHub:
             return httpx.Response(200, json={"login": "yo"})
         if path.endswith("/comments"):
             return httpx.Response(200, json=self.comments)
-        if path.endswith("/pulls/7/commits"):
-            return httpx.Response(200, json=self.commits)
-        if wants_diff:
-            return httpx.Response(200, text=DIFF)
-        return httpx.Response(200, json=self.pull)
+        if path.endswith("/pulls/7/files"):
+            return httpx.Response(
+                200,
+                json=[
+                    {"filename": "a.md", "status": "modified"},
+                    {"filename": "b.md", "status": "renamed", "previous_filename": "c.md"},
+                ],
+            )
+        if "/compare/" in path:
+            return httpx.Response(200, json={"merge_base_commit": {"sha": "ancestro"}})
+        if "/contents/" in path:
+            return httpx.Response(404) if path.endswith("no.md") else httpx.Response(200, text="hola")
+        return httpx.Response(
+            200, json={"changed_files": self.changed_files, "head": {"sha": "h"}, "base": {"sha": "b"}}
+        )
 
 
 def client(fake) -> GitHubClient:
@@ -89,22 +64,29 @@ REF = PullRequestRef(owner="o", repo="r", number=7)
 
 
 class TestCliente:
-    def test_lee_resultado_e_historial_sin_los_merges(self) -> None:
-        fake = FakeGitHub(commits=[{"sha": "a1", "parents": [1]}, {"sha": "m2", "parents": [1, 2]}])
-        changes = client(fake).pull_changes(REF)
-        assert list(changes.history) == ["a1"]
-        assert len(changes.final) == 2
-        assert changes.unreadable == ["logo.png"]
-        assert "/repos/o/r/commits/m2" not in fake.paths
+    def test_archivos_y_base_en_el_ancestro_comun(self) -> None:
+        pull = client(FakeGitHub()).pull_files(REF)
+        assert (pull.base_sha, pull.head_sha) == ("ancestro", "h")
+        assert [(f.path, f.previous_path) for f in pull.files] == [("a.md", None), ("b.md", "c.md")]
 
-    @pytest.mark.parametrize("pull", [{"commits": 251, "changed_files": 1}, {"commits": 1, "changed_files": 301}])
-    def test_un_pr_que_no_cabe_no_se_da_por_leido(self, pull) -> None:
+    def test_un_pr_que_no_cabe_no_se_da_por_leido(self) -> None:
         with pytest.raises(IncompleteReview):
-            client(FakeGitHub(pull=pull)).pull_changes(REF)
+            client(FakeGitHub(changed_files=3001)).pull_files(REF)
+
+    def test_contenido_y_ausencia(self) -> None:
+        api = client(FakeGitHub())
+        assert api.file_text(REF, "prompts/a.md", "h") == "hola"
+        assert api.file_text(REF, "prompts/no.md", "h") is None
+
+    @pytest.mark.parametrize("path", ["../../../../user", "/etc/x", "evals/../../x", ""])
+    def test_una_ruta_hostil_no_llega_a_la_api(self, path) -> None:
+        fake = FakeGitHub()
+        assert client(fake).file_text(REF, path, "h") is None
+        assert fake.urls == []
 
     def test_un_error_no_filtra_el_token(self) -> None:
         with pytest.raises(GitHubError) as error:
-            client(lambda request: httpx.Response(401)).pull_changes(REF)
+            client(lambda request: httpx.Response(401)).pull_files(REF)
         assert "401" in str(error.value) and "t0ken" not in str(error.value)
 
     def test_crea_el_comentario_con_su_marca(self) -> None:

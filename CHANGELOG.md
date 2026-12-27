@@ -2,11 +2,11 @@
 
 ## v1.7.0 — sin publicar (semana 27, C15)
 
-- **`gh-app` (C15, ADR-14): leer un pull request y dejarle un comentario.** Entrega las
-  líneas añadidas en el resultado y en cada commit, con archivo y línea, y mantiene un
-  único comentario marcado. Si el PR no cabe en lo que da la API, falla en vez de darlo
-  por leído. Hoja: `pydantic` + `httpx`, con transporte inyectable.
-- Primer consumidor: `pr-guard` (sem. 27) — busca claves y secretos en un PR.
+- **`gh-app` (C15, ADR-14): leer un pull request y dejarle un comentario.** Dice qué
+  archivos cambia, entrega su contenido antes y después y mantiene un único comentario
+  marcado. Si el PR no cabe en lo que da la API, falla en vez de darlo por leído. Hoja:
+  `pydantic` + `httpx`, con transporte inyectable.
+- Primer consumidor: `pr-guard` (sem. 27) — revisa los cambios de prompts de un PR.
 - Todavía no es una GitHub App: se ejecuta a mano con un token.
 
 ## v1.6.1 — 2026-12-27

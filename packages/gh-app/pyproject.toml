@@ -1,7 +1,7 @@
 [project]
 name = "llm-dev-gh-app"
 version = "0.1.0"
-description = "gh-app: leer un pull request y dejarle un comentario que se actualiza, con transporte inyectable (semana 27)."
+description = "gh-app: los archivos de un pull request y un comentario que se actualiza, con transporte inyectable (semana 27)."
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7",
