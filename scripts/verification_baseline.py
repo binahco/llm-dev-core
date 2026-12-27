@@ -43,6 +43,7 @@ CONSUMERS = [
     "prompt-twins",
     "doc-oracle",
     "key-gate",
+    "pr-guard",
 ]
 
 

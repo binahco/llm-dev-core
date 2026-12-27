@@ -9,7 +9,7 @@ Toda llamada a un LLM pasa por `llm-client`, toda salida no confiable pasa por `
 - **Estado:** v1.6.1 · Semana 26 (hito de endurecimiento: 13 módulos, 22 consumidores)
 - **Stack:** Python 3.12+ (ADR-0, `docs/decisions/0000-stack.md`)
 - **Estructura:** `packages/` (módulos), `templates/` (consumidor clonable), `scripts/` (verificación), `docs/`
-- **Empaquetado:** una sola dist `llm-dev-core` (D1): `llm_client`, `schema_validate`, `secure_base`, `test_kit`, `web_api_base`, `ci_pack`, `cache_ratelimit`, `bot_base`, `parser_io`, `diff_engine`, `agent_loop`, `vector_core` y `auth_base` top-level; los consumidores dependen de la dist (`llm-dev-core`), nunca de módulos sueltos — `^0.x` los que nacieron antes del v1.0, `^1.0` los nuevos (`core-smoke`).
+- **Empaquetado:** una sola dist `llm-dev-core` (D1): `llm_client`, `schema_validate`, `secure_base`, `test_kit`, `web_api_base`, `ci_pack`, `cache_ratelimit`, `bot_base`, `parser_io`, `diff_engine`, `agent_loop`, `vector_core`, `auth_base` y `gh_app` top-level; los consumidores dependen de la dist (`llm-dev-core`), nunca de módulos sueltos — `^0.x` los que nacieron antes del v1.0, `^1.0` los nuevos (`core-smoke`).
 
 ## Qué es (y qué no es)
 
@@ -25,7 +25,7 @@ cassettes congelados (`test-kit` + `ci-pack`), la web de un consumidor sale de u
 (`web-api-base`, con acceso por clave en `auth-base`) y el archivo real entra normalizado
 (secciones/tablas con mapeo a línea, `parser-io`). Las tareas recurrentes (`bot-base`), la
 comparación de textos (`diff-engine`), la búsqueda (`vector-core`) y los agentes con
-confirmación (`agent-loop`) completan la base.
+confirmación (`agent-loop`) completan la base. `gh-app` las acerca a los pull requests.
 
 **Qué no es:** no es un framework ni un SDK público: los consumidores dependen de la dist
 completa (D1), nunca de módulos sueltos, y su contrato es `core-consumer.yml` + la
