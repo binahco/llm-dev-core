@@ -1,9 +1,10 @@
 """Reloj del bot (ADR-8). Inyectado para que los tests y el CI sean
 deterministas (D4), igual que `LimiterClock` de cache-ratelimit.
 
-`now()` es la hora de pared (calendario), para decisiones del tipo "corre el
-lunes"; `monotonic()` es el tiempo físico para intervalos. Un `FakeBotClock`
-las avanza a mano en los tests.
+`now()` es la hora de pared: decide tanto el calendario ("corre el lunes") como
+los intervalos, porque la última corrida se persiste entre reinicios.
+`monotonic()` solo sirve dentro de un proceso. Un `FakeBotClock` las avanza a
+mano en los tests.
 """
 
 from __future__ import annotations

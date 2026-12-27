@@ -74,3 +74,14 @@ digest.text()   # "2 ok · 0 skipped · 0 failed\n- audit: ok — …\n- digest:
 - [x] `JsonRunStore` persiste y recarga; escritura atómica.
 - [x] Pimer consumidor real: `fleet-bot` (sem. 9) — ciclo matutino de
       audit + evidencia + digest LLM con lock de día en `.bot/state.json`.
+
+## 5. Enmienda 2026-12-27 — la última corrida es hora real
+
+§2 decía que los horarios «cada N» usan reloj monótono. Era un error: ese valor se
+persiste entre procesos, y el reloj monótono vuelve a cero al reiniciar el equipo (la
+tarea quedaba parada) y no avanza mientras duerme (24 h eran 24 h despierto).
+
+`run_tasks` usa y persiste ahora `now().timestamp()`. La firma no cambia; `monotonic()`
+sigue en `BotClock` para lo que vive dentro de un proceso. Los `state.json` anteriores no
+se migran a mano: sus valores quedan en 1970, así que cada tarea corre una vez y se
+reescribe.
