@@ -377,6 +377,12 @@ def m_detectors() -> dict:
         "url_userinfo": "https://user:pass@host.com/x",
         "phone": "+57 300 123 4567",
         "ipv4": "192.168.0.1",
+        "llm_api_key": "sk-proj-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+        # Partidos para que el escaneo de GitHub no tome un fixture por una clave.
+        "google_api_key": "AIza" + "SyAbCdEfGhIjKlMnOpQrStUvWxYz01234",
+        "slack_token": "xoxb-" + "123456789012-abcdefghijklmnop",
+        "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+        "assigned_secret": "password=SuperSecreta123!",
     }
     recall = {}
     for tipo, muestra in positivos.items():
@@ -395,6 +401,11 @@ def m_detectors() -> dict:
         "id_falso": "id: 12345",
         "float_corto": "0.0.1",
         "sql_date": "SELECT * FROM t WHERE d > '2026-01-01'",
+        "password_de_funcion": "password = get_password()",
+        "anotacion_de_tipo": "token: str | None = None",
+        "limite_de_tokens": "max_tokens=12345678",
+        "slug_con_sk": "task-runner-configuration-loader-v2",
+        "variable_de_ci": "token: ${{ github.token }}",
     }
     falsos_negativos_dudosos = {
         k: [f.type for f in detect(v)] for k, v in negativos.items() if detect(v)
@@ -402,7 +413,7 @@ def m_detectors() -> dict:
 
     return {
         "name": "detectors_on_real_corpus",
-        "clause": "ADR-3: 9 detectores; exactitud medida sobre corpus real y negativos duros",
+        "clause": "ADR-3 y su enmienda: 14 detectores; exactitud medida sobre corpus real y negativos duros",
         "files_scanned": len(archivos),
         "excluded_pattern_definition_file": str(definiciones.relative_to(ROOT)),
         "lines_scanned": lineas,
@@ -417,10 +428,10 @@ def m_detectors() -> dict:
         "hard_negative_size": len(negativos),
         "positive_set_detected": recall,
         "positive_set_size": len(positivos),
-        "detectors_declared": 9,
+        "detectors_declared": 14,
         "note": (
             "los fixtures de tests contienen secretos falsos deliberados: no cuentan como FP. "
-            "la exactitud real queda acotada a 9 positivos y 10 negativos duros; no hay corpus de terceros."
+            "la exactitud real queda acotada a 14 positivos y 15 negativos duros; no hay corpus de terceros."
         ),
     }
 
@@ -917,7 +928,7 @@ con una medición fresca, así que esa desincronización no puede pasar inadvert
 
 - `schema_enumeration` clasifica 14 entradas escritas a mano para cubrir las cláusulas de ADR-2 §2;
   no es una enumeración exhaustiva de JSON malformado.
-- `detectors` mide 9 positivos y 10 negativos duros. No hay corpus de terceros, así que la
+- `detectors` mide 14 positivos y 15 negativos duros. No hay corpus de terceros, así que la
   precisión real queda acotada, no demostrada.
 - Ninguna cifra de este documento mide utilidad, calidad o utilidad de salida LLM: eso queda
   fuera del alcance objetivo y solo puede afirmarse con datos de ejecución guardados.

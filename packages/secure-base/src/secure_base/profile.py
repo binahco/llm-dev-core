@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from .detectors import scan
 from .findings import Finding
 
-DATA_TYPE_NAMES = ("email", "phone", "ipv4", "credit_card", "aws_access_key", "github_token", "private_key", "bearer", "url_userinfo")
+DATA_TYPE_NAMES = ("email", "phone", "ipv4", "credit_card", "aws_access_key", "github_token", "private_key", "bearer", "url_userinfo", "llm_api_key", "google_api_key", "slack_token", "jwt", "assigned_secret")
 
 
 class SecurityProfile(BaseModel):

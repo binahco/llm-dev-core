@@ -71,3 +71,18 @@ def test_span_as_jsonl() -> None:
     )
     assert '"span_id":' in span.as_jsonl()
     assert '"consumer_repo":"commit-cli"' in span.as_jsonl()
+
+def test_la_cache_no_entrega_sin_validar_a_quien_pide_validacion() -> None:
+    """Auditoría sem. 26: la clave ignoraba el schema, la temperatura y el modelo."""
+    from llm_client import CompletionRequest
+    from llm_client.cache import cache_key
+
+    base = CompletionRequest(prompt_id="p", model_alias="fast")
+    variantes = [
+        cache_key(base, "1", "m"),
+        cache_key(base.model_copy(update={"response_schema": "out"}), "1", "m"),
+        cache_key(base.model_copy(update={"temperature": 0.9}), "1", "m"),
+        cache_key(base.model_copy(update={"max_tokens": 10}), "1", "m"),
+        cache_key(base, "1", "otro-modelo"),
+    ]
+    assert len(set(variantes)) == len(variantes)

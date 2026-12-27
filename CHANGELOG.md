@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar — semana 26
+## v1.6.0 — 2026-12-27 (semana 26)
 
 - **Compat check (D8, §6.1): el stub de la semana 1 ya comprueba.** `compat_check.sh <ref>`
   descubre la flota por `core-consumer.yml`, elige 3 consumidores recientes y 2 con pins
@@ -9,6 +9,20 @@
 - Falla cerrado: menos de 5 consumidores, un manifiesto ilegible o una suite sin tests que
   pasen no son verde; se verifica que el import salga del core candidato, no de PyPI.
 - `core-consumer.yml` admite `deprecated:` para sacar un consumidor de la muestra.
+
+**Endurecimiento (auditoría de la semana 26)**
+
+- **`opencode`:** el modelo ya no actúa como agente. Cada llamada pide permiso para toda
+  herramienta (y se rechaza), ignora configuración de proyecto y plugins, corre en una
+  carpeta vacía y descarta la respuesta si algo llegó a ejecutarse. `cwd` se ignora.
+- **`opencode`:** entrada cerrada, límite de 300 s y `OpenCodeError` ante error o
+  respuesta vacía (antes podía colgarse o dejar una respuesta vacía en la caché).
+- **`secure-base`:** la clave privada se redacta entera, los tramos solapados no dejan
+  cola y hay cinco tipos nuevos (ADR-3 §7).
+- **`parser-io`:** una línea de espacios tras una tabla ya no cuelga el lector.
+- **`llm-client`:** la clave de caché incluye modelo, schema, temperatura y `max_tokens`
+  (las cachés persistidas anteriores dejan de acertar).
+- 247 tests en el core.
 
 ## v1.5.0 — 2026-11-23 (semana 25, C14)
 

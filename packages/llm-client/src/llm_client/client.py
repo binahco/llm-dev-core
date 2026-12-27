@@ -109,7 +109,7 @@ class LlmClient:
         )
 
         if self.cache is not None:
-            key = cache_key(request, prompt_version)
+            key = cache_key(request, prompt_version, model)
             hit = self.cache.get(key)
             if hit is not None:
                 span.cache_hit = True

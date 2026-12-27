@@ -70,3 +70,18 @@ class Finding(BaseModel):
 - [x] `sanitize_for_prompt` deja `assert_redacted(...) == []` (el texto que cruza al proveedor está limpio).
 - [x] `assert_redacted(text, profile)` filtra por los tipos declarados.
 - [x] Primer consumidor real: `sec-check` (sem. 4), que redacta diffs antes de enviarlos al LLM.
+
+## 7. Enmienda 2026-12-27 — auditoría de la semana 26
+
+La auditoría encontró secretos que cruzaban al proveedor. Cambios, sin romper la API:
+
+- **`private_key`** cubre el bloque completo (antes solo la cabecera; el cuerpo salía).
+- **Tramos solapados** se redactan como uno solo (antes podía sobrevivir la cola).
+- **Cinco tipos nuevos:** `llm_api_key`, `google_api_key`, `slack_token`, `jwt` (firma de
+  40+ caracteres) y `assigned_secret` (`password=…`, `token: …`; solo valores con letras
+  y dígitos, para no marcar código).
+- `url_userinfo` acepta usuario vacío y `credit_card` las tarjetas de 15 dígitos.
+- El preview de `assigned_secret` son 4 caracteres: 24 solían ser el secreto entero.
+
+Sigue sin garantizarse detección perfecta (§5): un secreto sin formato reconocible y sin
+nombre que lo delate no se detecta.
