@@ -114,3 +114,62 @@ def test_detecta_telefonos_en_formatos_escritos(texto: str) -> None:
 @pytest.mark.parametrize("texto", NO_TELEFONOS)
 def test_no_detecta_telefono_en_identificadores(texto: str) -> None:
     assert "phone" not in {f.type for f in detect(texto)}
+
+
+# --- Auditoría sem. 26: secretos que pasaban enteros o a medias ---
+
+_JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+_PEM = "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0cuerpoFalsoDeClave\nq83vOtraLinea==\n-----END RSA PRIVATE KEY-----"
+
+# (texto, fragmento que no puede sobrevivir)
+FUGAS = [
+    (_PEM, "cuerpoFalsoDeClave"),
+    (_PEM, "q83vOtraLinea"),
+    ("-----BEGIN PRIVATE KEY-----\nMIIEowIBAAKCAQEA0truncadaSinFinal", "truncadaSinFinal"),
+    (_PEM.replace("\n", "\\n"), "cuerpoFalsoDeClave"),
+    ("OPENAI=sk-proj-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789", "AbCdEfGh"),
+    ("k sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789", "AbCdEfGh"),
+    ("k AIza" + "SyAbCdEfGhIjKlMnOpQrStUvWxYz01234", "SyAbCdEf"),
+    ("xoxb-" + "123456789012-abcdefghijklmnopqrstuvwx", "abcdefghij"),
+    (f"cookie {_JWT}", "SflKxwRJ"),
+    ("password=SuperSecreta123!", "SuperSecreta"),
+    ('{"password": "clave con espacios 2024"}', "con espacios"),
+    ("AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI0fakeK7MDENGbPxRfiCYEXAMPLE", "wJalrXUtn"),
+    ("redis://:clave-secreta@cache:6379", "clave-secreta"),
+    ("tarjeta 3782 822463 10005", "822463"),
+    ("postgres://admin:ZZ-10.0.0.1-resto-de-la-clave@db", "resto-de-la-clave"),
+]
+
+
+@pytest.mark.parametrize(("texto", "secreto"), FUGAS)
+def test_el_secreto_no_sobrevive(texto: str, secreto: str) -> None:
+    limpio = redact(texto).text
+    assert secreto not in limpio
+    assert assert_redacted(limpio) == []
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "password = get_password()",
+        "token: str | None = None",
+        "api_key=api_key",
+        "max_tokens=12345678",
+        "password=config.password",
+        "token: ${{ github.token }}",
+        "task-runner-configuration-loader-v2",
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.notarealsignature",
+    ],
+)
+def test_el_codigo_normal_no_se_redacta(texto: str) -> None:
+    assert redact(texto).text == texto
+
+
+def test_la_cabecera_suelta_no_arrastra_el_resto_del_texto() -> None:
+    texto = "-----BEGIN RSA PRIVATE KEY-----\nasí empieza una clave PEM."
+    assert redact(texto).text.endswith("así empieza una clave PEM.")
+
+
+def test_el_preview_de_un_secreto_corto_no_es_el_secreto() -> None:
+    (hallazgo,) = detect("password=Abc12345")
+    assert "Abc12345" not in hallazgo.match

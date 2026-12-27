@@ -6,7 +6,8 @@ from .models import ParseError, ParsedDocument, Section, Table, approx_tokens
 
 SLUG_RE = re.compile(r"[\W_]+", re.UNICODE)
 HEADING_RE = re.compile(r"^(#{1,3})\s+(.*)$")
-PIPE_SEP_RE = re.compile(r"^\s*\|?[\s:|-]+\|?\s*$")
+# Una sola clase: repetirla alrededor de `\|?` hacía el fallo cúbico en la línea.
+PIPE_SEP_RE = re.compile(r"^[\s:|-]+$")
 
 
 def _slug(title: str) -> str:

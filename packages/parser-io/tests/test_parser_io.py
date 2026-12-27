@@ -185,3 +185,12 @@ def test_token_budget_refleja_el_cuerpo_real(tmp_path: Path) -> None:
     path.write_text(VACIA)
     doc = parse(path)
     assert [s.body_tokens for s in doc.sections] == [0, approx_tokens("texto real.")]
+
+
+def test_una_linea_de_espacios_tras_una_tabla_no_cuelga_el_lector() -> None:
+    """Auditoría sem. 26: 8 000 espacios tardaban 5 minutos."""
+    import time
+
+    inicio = time.perf_counter()
+    parse("d.md", "| a | b |\n" + " " * 100_000 + "x\n")
+    assert time.perf_counter() - inicio < 1.0

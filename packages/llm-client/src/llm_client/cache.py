@@ -7,12 +7,18 @@ from pathlib import Path
 from .models import CompletionRequest, CompletionResult
 
 
-def cache_key(request: CompletionRequest, prompt_version: str) -> str:
+def cache_key(request: CompletionRequest, prompt_version: str, model: str | None = None) -> str:
+    """Todo lo que cambia la respuesta o cómo se valida: sin el schema, una salida
+    guardada sin validar se entregaba como válida a quien sí pedía validación."""
     payload = {
         "prompt_id": request.prompt_id,
         "prompt_version": prompt_version,
         "model_alias": request.model_alias,
         "variables": request.variables,
+        "model": model,
+        "response_schema": request.response_schema,
+        "temperature": request.temperature,
+        "max_tokens": request.max_tokens,
     }
     raw = json.dumps(payload, sort_keys=True, default=str)
     return hashlib.sha256(raw.encode()).hexdigest()

@@ -90,7 +90,7 @@ CLAUSULAS: tuple[Clausula, ...] = (
     ),
     Clausula(
         clave="detectors",
-        resumen="Nueve tipos de hallazgo; `phone` exige forma escrita.",
+        resumen="Nueve tipos de ADR-3 más cinco de su enmienda; `phone` exige forma escrita.",
         anclas=(
             Ancla("docs/decisions/0003-secure-base-contract.md", 22, "aws_access_key"),
             Ancla("docs/decisions/0003-secure-base-contract.md", 37, "exige forma escrita"),
