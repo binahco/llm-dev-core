@@ -1,6 +1,6 @@
 [project]
 name = "llm-dev-core"
-version = "1.6.1"
+version = "1.7.0"
 description = "Núcleo versionado del que dependen 52 proyectos en 52 semanas: un solo sistema acumulativo."
 authors = [{ name = "binahco", email = "binahco.sas@gmail.com" }]
 requires-python = ">=3.12"
@@ -31,6 +31,7 @@ packages = [
     "packages/agent-loop/src/agent_loop",
     "packages/vector-core/src/vector_core",
     "packages/auth-base/src/auth_base",
+    "packages/gh-app/src/gh_app",
 ]
 
 [tool.uv.workspace]

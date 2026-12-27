@@ -351,7 +351,7 @@ Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versi�
   rompientes, así que no hay v2.0: sigue pendiente de justificarse con `cost-obs` (sem. 39).
 - **Compat check (§6.1):** corre en cada pull request contra 5 consumidores. `main` no tiene
   protección de rama: el check avisa, no bloquea.
-- **Enforcement:** ADR-0 … ADR-13 en `docs/decisions/`, plantillas en `templates/`, guías en
+- **Enforcement:** ADR-0 … ADR-14 en `docs/decisions/`, plantillas en `templates/`, guías en
   `docs/runbooks/`, `make validate`, `make compat` y `make validate-consumer CONSUMER=../<repo>`.
 
 ### Módulos
@@ -373,11 +373,12 @@ Corte: 2026-12-27, semana 26 (hito de consolidación). El detalle de cada versi�
 | `agent-loop` | 11 | 21 · `checklist-walker` | 2 |
 | `vector-core` | 12 | 23 · `prompt-twins` | 1 |
 | `auth-base` | 13 | 25 · `key-gate` | 1 |
+| `gh-app` (sin publicar) | 14 | 27 · `pr-guard` | 1 |
 
-`vector-core` y `auth-base` esperan segundo consumidor. La regla de las 13 semanas (§6) les
-vence en las semanas 36 y 38 (`docs/runbooks/expulsion.md`).
+`vector-core`, `auth-base` y `gh-app` esperan segundo consumidor. La regla de las 13 semanas
+(§6) les vence en las semanas 36, 38 y 40 (`docs/runbooks/expulsion.md`).
 
-### Consumidores (22)
+### Consumidores (23)
 
 | Sem. | Repo | Qué hace |
 |---|---|---|
@@ -403,6 +404,7 @@ vence en las semanas 36 y 38 (`docs/runbooks/expulsion.md`).
 | 23 | `prompt-twins` | encuentra prompts casi duplicados |
 | 24 | `doc-oracle` | contrasta lo que un repo afirma con lo que hace |
 | 25 | `key-gate` | gateway LLM con acceso por clave |
+| 27 | `pr-guard` | busca claves y secretos en un pull request (aún solo local) |
 
 Deuda visible: los consumidores de las semanas 16 a 25 no tienen CI propio, y cada manifiesto
 declara una versión distinta del core (de 0.3.0 a 1.5.0).
