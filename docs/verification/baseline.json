@@ -1,6 +1,6 @@
 {
   "generado_por": "scripts/verification_baseline.py",
-  "generado_el": "2026-12-29T09:00:11",
+  "generado_el": "2026-12-29T14:59:28",
   "python": "3.12.13",
   "mediciones": {
     "slice_fidelity": {
@@ -10,11 +10,11 @@
       "docs_parsed": 75,
       "docs_failed_to_parse": 0,
       "parse_error_examples": [],
-      "sections": 321,
-      "sections_exact": 321,
+      "sections": 320,
+      "sections_exact": 320,
       "sections_lossy": 0,
       "fidelity_pct": 100.0,
-      "naive_reading_mismatch": 321,
+      "naive_reading_mismatch": 320,
       "lines_with_content_outside_sections": 786,
       "headings_present_but_absent_from_result": 52,
       "of_which_level1": 52,
