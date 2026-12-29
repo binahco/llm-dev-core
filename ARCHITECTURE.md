@@ -374,7 +374,7 @@ Corte: 2026-12-27, semana 27. El detalle de cada versión está en
 | `vector-core` | 12 | 23 · `prompt-twins` | 1 |
 | `auth-base` | 13 | 25 · `key-gate` | 1 |
 | `gh-app` | 14 | 27 · `pr-guard` | 1 |
-| `scraper` (sin publicar) | 15 | 28 · `page-watch` | 1 |
+| `scraper` | 15 | 28 · `page-watch` | 1 |
 
 `vector-core`, `auth-base`, `gh-app` y `scraper` esperan segundo consumidor. La regla de las
 13 semanas (§6) les vence en las semanas 36, 38, 40 y 41 (`docs/runbooks/expulsion.md`).
@@ -406,7 +406,7 @@ Corte: 2026-12-27, semana 27. El detalle de cada versión está en
 | 24 | `doc-oracle` | contrasta lo que un repo afirma con lo que hace |
 | 25 | `key-gate` | gateway LLM con acceso por clave |
 | 27 | `pr-guard` | revisa los cambios de prompts de un pull request |
-| 28 | `page-watch` | qué cambió en las páginas que vigilas (aún solo local) |
+| 28 | `page-watch` | qué cambió en las páginas que vigilas |
 
 Deuda visible: los consumidores de las semanas 16 a 25 no tienen CI propio, y cada manifiesto
 declara una versión distinta del core (de 0.3.0 a 1.5.0).

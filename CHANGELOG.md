@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.8.0 — sin publicar (semana 28, C16)
+## v1.8.0 — 2026-12-29 (semana 28, C16)
 
 - **`scraper` (C16, ADR-15): el texto principal de una página pública, con límites.** Solo
   direcciones públicas (también en cada redirección y contra la IP comprobada), `robots.txt`
@@ -8,14 +8,13 @@
   página vacía. No ejecuta JavaScript.
 - Dependencia opcional: `llm-dev-core[scraper]` trae `trafilatura`; el resto no la instala.
 - Primer consumidor: `page-watch` (sem. 28) — qué cambió en las páginas que vigilas.
-
-## v1.7.1 — sin publicar
-
 - **`llm-client`: sin cupo del modelo, falla enseguida.** `opencode run` no sale cuando el
   modelo gratuito rechaza por cupo, así que cada intento esperaba 300 s y se reintentaba.
   Ahora se lee su log, se detiene al ver el rechazo (`OpenCodeQuotaError`), no se reintenta
   y `validation.errors` dice el motivo. Un proveedor declara `retryable = False` para que el
   cliente no repita.
+- Este arreglo se preparó como 1.7.1, que no se publicó aparte.
+- 307 tests en el core.
 
 ## v1.7.0 — 2026-12-27 (semana 27, C15)
 
