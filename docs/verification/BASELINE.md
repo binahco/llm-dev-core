@@ -1,6 +1,6 @@
 # Baseline de verificación (F0-F2.1)
 
-Generado por `scripts/verification_baseline.py` el 2026-12-27.
+Generado por `scripts/verification_baseline.py` el 2026-12-29.
 Artefacto de datos: `docs/verification/baseline.json` (se escribe en cada ejecución).
 
 Cada fila cita el archivo y la línea del contrato que mide, el tipo de esa cláusula, el
@@ -20,7 +20,7 @@ el texto ya estaba en el tag, `DECISION v1.1` que lo escribió este trabajo, y
 | detectors | DECISION v1.1 | `docs/decisions/0003-secure-base-contract.md:22`, `docs/decisions/0003-secure-base-contract.md:37` | TRUE | 14/14 positivos; 0 hallazgos en 12429 líneas de producción; 0/15 negativos duros marcados | — |
 | time_invariants | PREEXISTENTE | `docs/decisions/0007-cache-ratelimit-contract.md:21`, `docs/decisions/0007-cache-ratelimit-contract.md:50`, `docs/decisions/0008-bot-base-contract.md:72` | TRUE | TTL respetado=True; bucket 2.0→2.0; run_tasks 1ª=ok, 2ª=skipped, tras 90.000 s=ok | — |
 | span_contract | PREEXISTENTE | `docs/decisions/0001-llm-client-contract.md:58` | TRUE | 20 campos en código contra 20 enumerados en ADR-1 §2 (línea 58); faltan=[], sobran=[] | — |
-| evidence_self_audit | CRITERIO DE PROYECTO | `docs/verification/METODOLOGIA.md:52`, `docs/decisions/0006-ci-pack-contract.md:47` | TRUE | 24 filas, 23 con datos de llamada: 73 en cassettes + 0 con span; 723383 tokens in / 15434 out; filas con costo desconocido=0 | — |
+| evidence_self_audit | CRITERIO DE PROYECTO | `docs/verification/METODOLOGIA.md:52`, `docs/decisions/0006-ci-pack-contract.md:47` | TRUE | 24 filas, 24 con datos de llamada: 76 en cassettes + 0 con span; 760350 tokens in / 15597 out; filas con costo desconocido=0 | — |
 | docs_claims | CRITERIO DE PROYECTO | `docs/verification/METODOLOGIA.md:29`, `docs/verification/METODOLOGIA.md:35` | TRUE | 20 cifras de contrato en 24 READMEs, 20 coinciden con su oráculo y 0 son falsas; el resto de cifras son {'identificador': 66, 'cronologia': 60, 'http': 22, 'contrato': 20, 'referencia': 16, 'puerto': 14, 'fecha': 12} y no son claims | — |
 
 Totales: 9 `TRUE`, 0 `PARCIAL`, 0 `FALSE`.
